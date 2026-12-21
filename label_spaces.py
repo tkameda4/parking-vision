@@ -2,6 +2,7 @@ import cv2
 import json
 import numpy as np
 
+
 VIDEO_PATH = "car-parking-sample-video.mov"
 OUTPUT_PATH = "parking_spaces.json"
 
@@ -15,18 +16,13 @@ if not success:
 spaces = []
 current_points = []
 
+
 def redraw():
     image = frame.copy()
 
     for space in spaces:
         pts = np.array(space["polygon"], dtype=np.int32)
-        cv2.polylines(
-            image,
-            [pts],
-            True,
-            (0, 255, 0),
-            2
-        )
+        cv2.polylines(image, [pts], True, (0, 255, 0), 2)
         x, y = pts[0]
         cv2.putText(
             image,
@@ -35,7 +31,7 @@ def redraw():
             cv2.FONT_HERSHEY_SIMPLEX,
             0.6,
             (0, 255, 0),
-            2
+            2,
         )
 
     if current_points:
@@ -48,19 +44,20 @@ def redraw():
                 [np.array(current_points, dtype=np.int32)],
                 False,
                 (0, 0, 255),
-                2
+                2,
             )
 
     cv2.imshow("Parking Space Labeler", image)
+
 
 def mouse_callback(event, x, y, flags, param):
     if event == cv2.EVENT_LBUTTONDOWN and len(current_points) < 4:
         current_points.append([x, y])
         redraw()
 
+
 cv2.namedWindow("Parking Space Labeler")
 cv2.setMouseCallback("Parking Space Labeler", mouse_callback)
-
 redraw()
 
 while True:
@@ -70,7 +67,7 @@ while True:
         space_id = f"A-{len(spaces) + 1:02d}"
         spaces.append({
             "id": space_id,
-            "polygon": current_points.copy()
+            "polygon": current_points.copy(),
         })
         current_points.clear()
         redraw()

@@ -1,4 +1,6 @@
 import json
+import os
+from datetime import datetime, timezone
 
 import cv2
 import numpy as np
@@ -7,6 +9,7 @@ from ultralytics import YOLO
 
 VIDEO_PATH = "car-parking-sample-video.mov"
 SPACES_PATH = "parking_spaces.json"
+STATUS_PATH = "parking_status.json"
 MODEL_PATH = "yolo11n.pt"
 
 # COCO classes: car, motorcycle, bus, truck
@@ -26,6 +29,22 @@ if not video.isOpened():
 def bottom_center(box):
     x1, y1, x2, y2 = box
     return int((x1 + x2) / 2), int(y2)
+
+
+def write_status(spot_statuses, open_count):
+    """Publish the latest detector result for a future app/API to read."""
+    payload = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "source": VIDEO_PATH,
+        "total_spaces": len(spot_statuses),
+        "open_spaces": open_count,
+        "spots": spot_statuses,
+    }
+
+    temporary_path = f"{STATUS_PATH}.tmp"
+    with open(temporary_path, "w") as file:
+        json.dump(payload, file, indent=2)
+    os.replace(temporary_path, STATUS_PATH)
 
 
 while True:
@@ -48,6 +67,7 @@ while True:
             cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 180, 0), 2)
 
     open_count = 0
+    spot_statuses = []
 
     for space in spaces:
         polygon = np.array(space["polygon"], dtype=np.int32)
@@ -66,6 +86,12 @@ while True:
         if not occupied:
             open_count += 1
 
+        spot_statuses.append({
+            "id": space["id"],
+            "polygon": space["polygon"],
+            "status": status.lower(),
+        })
+
         cv2.polylines(frame, [polygon], True, color, 3)
         x, y = polygon[0]
         cv2.putText(
@@ -77,6 +103,8 @@ while True:
             color,
             2,
         )
+
+    write_status(spot_statuses, open_count)
 
     cv2.putText(
         frame,
