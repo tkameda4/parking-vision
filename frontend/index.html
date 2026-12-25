@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parking Vision</title>
+    <link rel="stylesheet" href="/frontend/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LIVE PARKING MAP</p>
+          <h1>Parking Vision</h1>
+        </div>
+        <div class="connection"><span id="connection-dot"></span><span id="connection-text">Connecting…</span></div>
+      </header>
+
+      <section class="summary" aria-label="Parking summary">
+        <article class="metric"><span class="metric-label">Available</span><strong id="open-count">—</strong><span class="metric-hint">spaces free</span></article>
+        <article class="metric"><span class="metric-label">Occupied</span><strong id="occupied-count">—</strong><span class="metric-hint">spaces in use</span></article>
+        <article class="metric"><span class="metric-label">Total</span><strong id="total-count">—</strong><span class="metric-hint">parking spaces</span></article>
+        <article class="metric updated"><span class="metric-label">Last update</span><strong id="updated-at">—</strong><span class="metric-hint">auto-refreshes every 2 seconds</span></article>
+      </section>
+
+      <section class="map-card">
+        <div class="map-heading">
+          <div>
+            <h2>Parking area</h2>
+            <p>Tap a space to see its current status.</p>
+          </div>
+          <div class="legend"><span><i class="legend-dot free"></i>Free</span><span><i class="legend-dot busy"></i>Occupied</span></div>
+        </div>
+        <div class="map-wrap">
+          <svg id="parking-map" viewBox="0 450 1700 500" role="img" aria-label="Animated parking space map"></svg>
+          <div id="map-message" class="map-message">Waiting for parking data…</div>
+        </div>
+      </section>
+      <p class="footer">Parking Vision <span>•</span> Powered by live occupancy detection</p>
+    </main>
+    <script src="/frontend/app.js"></script>
+  </body>
+</html>

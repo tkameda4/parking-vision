@@ -3,12 +3,16 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 
 BASE_DIR = Path(__file__).resolve().parent
 STATUS_PATH = BASE_DIR / "parking_status.json"
+FRONTEND_PATH = BASE_DIR / "frontend" / "index.html"
 
 app = FastAPI(title="Parking Vision API")
+app.mount("/frontend", StaticFiles(directory=BASE_DIR / "frontend"), name="frontend")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,6 +25,11 @@ app.add_middleware(
 
 @app.get("/")
 def root():
+    return FileResponse(FRONTEND_PATH)
+
+
+@app.get("/api")
+def api_info():
     return {
         "name": "Parking Vision API",
         "status_endpoint": "/status",
